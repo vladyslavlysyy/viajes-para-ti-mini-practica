@@ -3,10 +3,20 @@
 namespace App\Entity;
 
 use App\Repository\ProviderRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
+ /**
+  * Provider
+  *
+  * Entidad que representa un proveedor.
+  * Contiene información de contacto, tipo/categoría y control de estado.
+  *
+  * Notas:
+  * - Los timestamps createdAt/updatedAt se manejan automáticamente mediante lifecycle callbacks.
+  * - Los campos reflejan las columnas de la base de datos mapeadas con Doctrine.
+  */
 #[ORM\Entity(repositoryClass: ProviderRepository::class)]
-// Automatic Date using Doctrine Callbacks
 #[ORM\HasLifecycleCallbacks]
 class Provider
 {
@@ -30,11 +40,13 @@ class Provider
     #[ORM\Column]
     private ?bool $isActive = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $createdAt = null;
+    // Fecha/hora de creación (inmutable)
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $createdAt = null;
 
-    #[ORM\Column(type: 'datetime')]
-    private ?\DateTimeInterface $updatedAt = null;
+    // Fecha/hora de última actualización (inmutable)
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $updatedAt = null;
 
     public function getId(): ?int
     {
@@ -89,7 +101,7 @@ class Provider
         return $this;
     }
 
-    public function isActive(): ?bool
+    public function isIsActive(): ?bool
     {
         return $this->isActive;
     }
@@ -101,30 +113,36 @@ class Provider
         return $this;
     }
 
-    public function getCreatedAt(): ?\DateTimeInterface
+    public function getCreatedAt(): ?\DateTimeImmutable
     {
         return $this->createdAt;
     }
 
-    public function setCreatedAt(\DateTimeInterface $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
 
         return $this;
     }
 
-    public function getUpdatedAt(): ?\DateTimeInterface
+    public function getUpdatedAt(): ?\DateTimeImmutable
     {
         return $this->updatedAt;
     }
 
-    public function setUpdatedAt(\DateTimeInterface $updatedAt): static
+    public function setUpdatedAt(\DateTimeImmutable $updatedAt): static
     {
         $this->updatedAt = $updatedAt;
 
         return $this;
     }
 
+    /**
+     * @ORM\PrePersist
+     *
+     * Se ejecuta antes de que la entidad se persista por primera vez.
+     * - Establece createdAt y updatedAt con la fecha/hora actual.
+     */
     #[ORM\PrePersist]
     public function setCreatedAtValue(): void
     {
@@ -132,6 +150,12 @@ class Provider
         $this->updatedAt = new \DateTimeImmutable();
     }
 
+    /**
+     * @ORM\PreUpdate
+     *
+     * Se ejecuta antes de cada actualización de la entidad.
+     * - Actualiza updatedAt con la fecha/hora actual.
+     */
     #[ORM\PreUpdate]
     public function setUpdatedAtValue(): void
     {

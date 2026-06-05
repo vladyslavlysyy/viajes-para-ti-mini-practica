@@ -1,20 +1,69 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello ProviderController!{% endblock %}
+{% block title %}Listado de Proveedores{% endblock %}
 
 {% block body %}
-<style>
-    .example-wrapper { margin: 1em auto; max-width: 800px; width: 95%; font: 18px/1.5 sans-serif; }
-    .example-wrapper code { background: #F5F5F5; padding: 2px 6px; }
-</style>
+<div class="container mt-5">
 
-<div class="example-wrapper">
-    <h1>Hello {{ controller_name }}! ✅</h1>
+    <div class="mb-3">
+        <a href="{{ path('app_provider_new') }}" class="btn btn-primary px-4 py-2">Añadir Proveedor</a>
+    </div>
 
-    This friendly message is coming from:
-    <ul>
-        <li>Your controller at <code>/Users/vladyslav/Desktop/viajes-para-ti/src/Controller/ProviderController.php</code></li>
-        <li>Your template at <code>/Users/vladyslav/Desktop/viajes-para-ti/templates/provider/index.html.twig</code></li>
-    </ul>
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0" style="font-size: 0.95rem;">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="border-0 px-4 py-3 text-dark fw-bold">Id</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Nombre</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Email</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Tipo</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Estado</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Registro</th>
+                            <th class="border-0 py-3 text-dark fw-bold">Última act.</th>
+                            <th class="border-0 py-3 text-dark fw-bold text-center" colspan="2">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for provider in providers %}
+                        <tr>
+                            <td class="px-4 py-3 align-middle text-muted">{{ provider.id }}</td>
+                            <td class="py-3 align-middle text-dark fw-medium">{{ provider.name }}</td>
+                            <td class="py-3 align-middle text-muted">{{ provider.email }}</td>
+                            <td class="py-3 align-middle text-muted">{{ provider.type }}</td>
+                            <td class="py-3 align-middle">
+                                {% if provider.isActive %}
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success-subtle">Activo</span>
+                                {% else %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger border border-danger-subtle">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td class="py-3 align-middle text-muted" style="font-size: 0.85rem;">
+                                {{ provider.createdAt ? provider.createdAt|date('d/m/Y H:i') : '-' }}
+                            </td>
+                            <td class="py-3 align-middle text-muted" style="font-size: 0.85rem;">
+                                {{ provider.updatedAt ? provider.updatedAt|date('d/m/Y H:i') : '-' }}
+                            </td>
+                            <td class="py-3 align-middle text-end pe-1">
+                                <a href="{{ path('app_provider_edit', {'id': provider.id}) }}" class="btn btn-success btn-sm px-3 rounded-1">Editar</a>
+                            </td>
+                            <td class="py-3 align-middle text-start ps-1">
+                                <form method="post" action="{{ path('app_provider_delete', {'id': provider.id}) }}" class="d-inline" onsubmit="return confirm('Estas seguro de que quieres eliminar a este proveedor?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ provider.id) }}">
+                                    <button class="btn btn-danger btn-sm px-3 rounded-1">Borrar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">Ningún registro fue encontrado</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
